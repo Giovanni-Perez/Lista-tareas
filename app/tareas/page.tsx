@@ -6,6 +6,7 @@ interface Tarea {
   id: number;
   texto: string;
   horario: string | null;
+  fecha: string | null;
   completada: boolean;
 }
 
@@ -13,21 +14,25 @@ export default function TareasPage() {
   const [tareas, setTareas] = useState<Tarea[]>([]);
   const [texto, setTexto] = useState('');
   const [horario, setHorario] = useState('');
+  const [fecha, setFecha] = useState('');
   const [editandoId, setEditandoId] = useState<number | null>(null);
   const [cargando, setCargando] = useState(false);
   const [mensaje, setMensaje] = useState<{tipo: 'exito' | 'error', texto: string} | null>(null);
 
   const cargarTareas = async () => {
-    const res = await fetch('/api/tareas');
-    const datos = await res.json();
-    setTareas(datos);
+    try {
+      const res = await fetch('/api/tareas');
+      const datos = await res.json();
+      setTareas(datos);
+    } catch (err) {
+      console.error('Error cargando tareas');
+    }
   };
 
   useEffect(() => {
     cargarTareas();
   }, []);
 
-  // Ocultar mensaje después de 4 segundos
   useEffect(() => {
     if (mensaje) {
       const tiempo = setTimeout(() => setMensaje(null), 4000);
@@ -49,7 +54,7 @@ export default function TareasPage() {
         const res = await fetch(`/api/tareas?id=${editandoId}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ texto, horario })
+          body: JSON.stringify({ texto, horario, fecha })
         });
         if (!res.ok) throw new Error();
         setMensaje({ tipo: 'exito', texto: 'Tarea actualizada correctamente' });
@@ -58,7 +63,7 @@ export default function TareasPage() {
         const res = await fetch('/api/tareas', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ texto, horario })
+          body: JSON.stringify({ texto, horario, fecha })
         });
         if (!res.ok) throw new Error();
         setMensaje({ tipo: 'exito', texto: 'Tarea agregada correctamente' });
@@ -66,7 +71,8 @@ export default function TareasPage() {
       
       setTexto('');
       setHorario('');
-      cargarTareas();
+      setFecha('');
+      await cargarTareas();
     } catch (err) {
       setMensaje({ tipo: 'error', texto: 'Ocurrió un error. Inténtalo de nuevo.' });
     } finally {
@@ -82,7 +88,7 @@ export default function TareasPage() {
         body: JSON.stringify({ completada: !tarea.completada })
       });
       if (!res.ok) throw new Error();
-      cargarTareas();
+      await cargarTareas();
     } catch (err) {
       setMensaje({ tipo: 'error', texto: 'No se pudo actualizar la tarea' });
     }
@@ -92,6 +98,7 @@ export default function TareasPage() {
     setEditandoId(tarea.id);
     setTexto(tarea.texto);
     setHorario(tarea.horario || '');
+    setFecha(tarea.fecha || '');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -99,6 +106,7 @@ export default function TareasPage() {
     setEditandoId(null);
     setTexto('');
     setHorario('');
+    setFecha('');
   };
 
   const borrarTarea = async (id: number) => {
@@ -107,7 +115,7 @@ export default function TareasPage() {
       const res = await fetch(`/api/tareas?id=${id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error();
       setMensaje({ tipo: 'exito', texto: 'Tarea eliminada correctamente' });
-      cargarTareas();
+      await cargarTareas();
     } catch (err) {
       setMensaje({ tipo: 'error', texto: 'No se pudo eliminar la tarea' });
     }
@@ -119,7 +127,6 @@ export default function TareasPage() {
         <h1 className="text-2xl font-bold text-center text-blue-700 mb-2">Mis Tareas</h1>
         <p className="text-center text-gray-600 mb-6">Organiza tus pendientes de forma sencilla</p>
 
-        {/* Mensaje de notificación */}
         {mensaje && (
           <div className={`mb-4 p-3 rounded-lg text-center font-medium ${
             mensaje.tipo === 'exito' 
@@ -143,6 +150,13 @@ export default function TareasPage() {
             type="time"
             value={horario}
             onChange={(e) => setHorario(e.target.value)}
+            className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-800"
+          />
+          
+          <input
+            type="date"
+            value={fecha}
+            onChange={(e) => setFecha(e.target.value)}
             className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-800"
           />
           
@@ -195,7 +209,10 @@ export default function TareasPage() {
                     {tarea.texto}
                   </p>
                   {tarea.horario && (
-                    <p className="text-sm text-gray-600 mt-1">{tarea.horario}</p>
+                    <p className="text-sm text-gray-600 mt-1">🕐 {tarea.horario}</p>
+                  )}
+                  {tarea.fecha && (
+                    <p className="text-sm text-gray-500 mt-1">📅 {tarea.fecha}</p>
                   )}
                 </div>
                 <div className="flex gap-2">

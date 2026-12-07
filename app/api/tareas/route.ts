@@ -15,10 +15,10 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    const { texto, horario } = await req.json();
+    const { texto, horario, fecha } = await req.json();
     const cookieStore = await cookies();
     const supabase = await createClient(cookieStore);
-    const { data, error } = await supabase.from('Tareas').insert({ texto, horario }).select();
+    const { data, error } = await supabase.from('Tareas').insert({ texto, horario, fecha }).select();
     
     if (error) throw error;
     return NextResponse.json(data && data.length > 0 ? data[0] : null);
@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
 
 export async function PUT(req: NextRequest) {
   try {
-    const { completada, texto, horario } = await req.json();
+    const { completada, texto, horario, fecha } = await req.json();
     const { searchParams } = new URL(req.url);
     const id = Number(searchParams.get('id'));
     const cookieStore = await cookies();
@@ -39,6 +39,7 @@ export async function PUT(req: NextRequest) {
     if (completada !== undefined) actualizar.completada = completada;
     if (texto !== undefined) actualizar.texto = texto;
     if (horario !== undefined) actualizar.horario = horario;
+    if (fecha !== undefined) actualizar.fecha = fecha;
     
     const { data, error } = await supabase.from('Tareas').update(actualizar).eq('id', id).select();
     
