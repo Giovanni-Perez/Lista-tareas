@@ -137,30 +137,42 @@ export default function TareasPage() {
           </div>
         )}
 
-        <form onSubmit={manejarGuardar} className="mb-8 space-y-3">
-          <input
-            type="text"
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-            placeholder="¿Qué necesitas hacer hoy?"
-            className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-800 placeholder-gray-500"
-          />
+        <form onSubmit={manejarGuardar} className="mb-8 space-y-4">
+          {/* Campo Tarea */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">¿Qué necesitas hacer?</label>
+            <input
+              type="text"
+              value={texto}
+              onChange={(e) => setTexto(e.target.value)}
+              placeholder="Escribe tu tarea..."
+              className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-800"
+            />
+          </div>
           
-          <input
-            type="time"
-            value={horario}
-            onChange={(e) => setHorario(e.target.value)}
-            className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-800"
-          />
+          {/* Campo Hora */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Hora</label>
+            <input
+              type="time"
+              value={horario}
+              onChange={(e) => setHorario(e.target.value)}
+              className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-800"
+            />
+          </div>
           
-          <input
-            type="date"
-            value={fecha}
-            onChange={(e) => setFecha(e.target.value)}
-            className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-800"
-          />
+          {/* Campo Fecha */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Fecha</label>
+            <input
+              type="date"
+              value={fecha}
+              onChange={(e) => setFecha(e.target.value)}
+              className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-800"
+            />
+          </div>
           
-          <div className="flex gap-3">
+          <div className="flex gap-3 pt-2">
             <button
               type="submit"
               disabled={cargando}
@@ -187,7 +199,7 @@ export default function TareasPage() {
 
         {tareas.length === 0 ? (
           <div className="text-center py-10">
-            <p className="text-gray-600">¡Todo está al día! Agrega una tarea nueva</p>
+            <p className="text-gray-600">Agrega una tarea nueva</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -209,10 +221,10 @@ export default function TareasPage() {
                     {tarea.texto}
                   </p>
                   {tarea.horario && (
-                    <p className="text-sm text-gray-600 mt-1">🕐 {tarea.horario}</p>
+                    <p className="text-sm text-gray-600 mt-1">Hora: {tarea.horario}</p>
                   )}
                   {tarea.fecha && (
-                    <p className="text-sm text-gray-500 mt-1">📅 {tarea.fecha}</p>
+                    <p className="text-sm text-gray-500 mt-1">Fecha: {tarea.fecha}</p>
                   )}
                 </div>
                 <div className="flex gap-2">
